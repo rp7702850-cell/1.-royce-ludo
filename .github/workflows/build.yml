@@ -1,4 +1,4 @@
-name: Build Royce Ludo APK
+name: Build Royce Ludo Release
 
 on:
   push:
@@ -27,11 +27,34 @@ jobs:
       - name: Setup Capacitor & AdMob
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor/assets
           mkdir -p www
           cp index.html www/index.html
           npx cap init "Royce Ludo" "com.royce.ludo" --web-dir www
           npx cap add android
+
+      - name: Generate Original Ludo App Icon
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          from PIL import Image, ImageDraw
+          size = 512
+          img = Image.new('RGBA', (size, size), (20, 28, 58, 255))
+          draw = ImageDraw.Draw(img)
+          draw.rounded_rectangle([24, 24, 488, 488], radius=95, fill=(30, 42, 85, 255), outline=(255, 200, 50, 255), width=14)
+          colors = [(235, 64, 52), (46, 204, 113), (241, 196, 15), (52, 152, 219)]
+          boxes = [(80, 80, 240, 240), (272, 80, 432, 240), (80, 272, 240, 432), (272, 272, 432, 432)]
+          for col, box in zip(colors, boxes):
+              draw.rounded_rectangle(box, radius=32, fill=col)
+          draw.rounded_rectangle([196, 196, 316, 316], radius=28, fill=(255, 255, 255, 255), outline=(25, 25, 25, 255), width=6)
+          dots = [(222, 222), (290, 222), (256, 256), (222, 290), (290, 290)]
+          for dx, dy in dots:
+              draw.ellipse([dx-11, dy-11, dx+11, dy+11], fill=(220, 38, 38, 255))
+          img.save('icon.png')
+          EOF
+          mkdir -p assets
+          cp icon.png assets/icon-only.png
+          npx capacitor-assets generate --android
 
       - name: Configure AdMob App ID
         run: |
@@ -39,19 +62,24 @@ jobs:
           const fs = require("fs");
           let manifest = fs.readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
           const meta = `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1448911747997244~4262787322"/>`;
-          manifest = manifest.replace("</application>", `    ${meta}\n    </application>`);
+          manifest = manifest.replace("</application>", `    ${meta}\n  </application>`);
           fs.writeFileSync("android/app/src/main/AndroidManifest.xml", manifest);
           '
           npx cap sync android
 
-      - name: Build Android APK
+      - name: Build APK & Signed Play Store AAB
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias royceludo -storepass RoyceLudo@2026 -keypass RoyceLudo@2026 -dname "CN=Royce Ludo, OU=Gaming, O=Royce, L=India, S=India, C=IN"
+          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$(pwd)/release-key.jks -Pandroid.injected.signing.store.password=RoyceLudo@2026 -Pandroid.injected.signing.key.alias=royceludo -Pandroid.injected.signing.key.password=RoyceLudo@2026
 
-      - name: Upload Royce Ludo APK
+      - name: Upload Royce Ludo Release Files
         uses: actions/upload-artifact@v4
         with:
-          name: Royce-Ludo-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Royce-Ludo-Release-Bundle
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/release-key.jks
