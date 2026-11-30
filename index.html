@@ -1,310 +1,330 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Royce Ludo - Royal Edition</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            background: radial-gradient(circle at center, #1e3799 0%, #0c2461 60%, #050d24 100%);
-            color: #fff;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        /* Header Bar */
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 15px;
-            background: rgba(0, 0, 0, 0.35);
-            border-bottom: 2px solid rgba(255, 215, 0, 0.4);
-        }
-        .coin-badge {
-            background: linear-gradient(180deg, #ffd700, #ff8c00);
-            color: #111;
-            font-weight: 900;
-            padding: 6px 14px;
-            border-radius: 20px;
-            box-shadow: 0 3px 0 #b35900;
-            font-size: 15px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .top-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .btn-small {
-            background: linear-gradient(180deg, #2ecc71, #27ae60);
-            border: none;
-            color: white;
-            font-weight: bold;
-            padding: 6px 12px;
-            border-radius: 18px;
-            font-size: 12px;
-            box-shadow: 0 3px 0 #1e8449;
-            cursor: pointer;
-        }
-        .btn-sound {
-            background: #34495e;
-            box-shadow: 0 3px 0 #1a252f;
-            font-size: 14px;
-        }
-
-        /* Screen Container */
-        .screen {
-            display: none;
-            flex: 1;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-            width: 100%;
-        }
-        .screen.active { display: flex; }
-
-        /* Home Screen */
-        .crown { font-size: 54px; filter: drop-shadow(0 0 12px #ffd700); margin-bottom: -8px; }
-        .logo-text {
-            font-size: 42px;
-            font-weight: 900;
-            background: linear-gradient(to bottom, #fff200, #ff9f1a);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 2px;
-            text-shadow: 0 4px 12px rgba(255, 159, 26, 0.5);
-        }
-        .edition-badge {
-            background: linear-gradient(90deg, #ff3f34, #ff5e57);
-            padding: 4px 16px;
-            border-radius: 15px;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            margin-bottom: 24px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-        }
-
-        .main-cards {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            width: 100%;
-            max-width: 360px;
-            margin-bottom: 16px;
-        }
-        .mode-card {
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 22px;
-            padding: 20px 10px;
-            color: white;
-            font-weight: 900;
-            font-size: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-        .mode-card:active { transform: scale(0.95); }
-        .mode-card .emoji { font-size: 40px; }
-        .card-ai {
-            background: linear-gradient(145deg, #ff4757, #c0392b);
-            box-shadow: 0 6px 0 #8e241b, 0 10px 20px rgba(0,0,0,0.4);
-        }
-        .card-pvp {
-            background: linear-gradient(145deg, #1e90ff, #0984e3);
-            box-shadow: 0 6px 0 #0652dd, 0 10px 20px rgba(0,0,0,0.4);
-        }
-
-        /* Snakes & Ladders Bottom Section (Like Ludo King) */
-        .snake-section {
-            width: 100%;
-            max-width: 360px;
-            background: linear-gradient(135deg, #00b894, #00cec9);
-            border: 2px solid #81ecec;
-            border-radius: 22px;
-            padding: 16px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 6px 0 #00796b, 0 10px 20px rgba(0,0,0,0.4);
-            cursor: pointer;
-            color: #032b24;
-        }
-        .snake-section:active { transform: scale(0.96); }
-        .snake-section h3 { font-size: 19px; font-weight: 900; }
-        .snake-section p { font-size: 12px; font-weight: 700; }
-
-        /* Setup Screen */
-        .panel {
-            background: rgba(12, 36, 97, 0.9);
-            border: 2px solid #ffd700;
-            border-radius: 24px;
-            padding: 22px;
-            width: 100%;
-            max-width: 350px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-        }
-        .panel h2 { color: #ffd700; margin-bottom: 16px; font-size: 22px; }
-        .choice-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-        .choice-btn {
-            padding: 13px;
-            border-radius: 14px;
-            border: 2px solid rgba(255,255,255,0.2);
-            background: rgba(0,0,0,0.4);
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .choice-btn.active {
-            background: linear-gradient(90deg, #ff9f1a, #ff3f34);
-            border-color: #fff200;
-        }
-        .btn-start {
-            width: 100%;
-            padding: 15px;
-            border-radius: 16px;
-            border: none;
-            background: linear-gradient(180deg, #2ed573, #1e90ff);
-            box-shadow: 0 5px 0 #0c2461;
-            color: white;
-            font-size: 19px;
-            font-weight: 900;
-            cursor: pointer;
-        }
-
-        /* Game Board Screen */
-        .board-header {
-            width: 100%;
-            max-width: 380px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-        .btn-exit {
-            background: #eb4d4b;
-            border: none;
-            color: white;
-            padding: 7px 14px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .status-pill {
-            background: rgba(0,0,0,0.5);
-            padding: 7px 16px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 14px;
-            border: 2px solid #ffd700;
-        }
-        canvas {
-            background: #fff;
-            border-radius: 12px;
-            border: 4px solid #ffd700;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
-            max-width: 94vw;
-            max-height: 94vw;
-            cursor: pointer;
-        }
-
-        /* Dice Bar */
-        .controls-bar {
-            margin-top: 12px;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            background: rgba(255,255,255,0.12);
-            padding: 8px 22px;
-            border-radius: 40px;
-            border: 1px solid rgba(255,215,0,0.4);
-        }
-        .dice {
-            width: 58px;
-            height: 58px;
-            background: linear-gradient(145deg, #ffffff, #dcdde1);
-            color: #111;
-            border-radius: 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 36px;
-            box-shadow: 0 5px 0 #7f8fa6;
-            cursor: pointer;
-        }
-        .dice.spin { animation: wobble 0.25s infinite; }
-        @keyframes wobble {
-            0% { transform: rotate(0deg) scale(1.1); }
-            25% { transform: rotate(18deg) scale(1.1); }
-            75% { transform: rotate(-18deg) scale(1.1); }
-            100% { transform: rotate(0deg) scale(1.1); }
-        }
-
-        /* AdMob Banner Area */
-        .ad-banner {
-            width: 100%;
-            height: 54px;
-            background: #0a0a0a;
-            border-top: 1px solid #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 11px;
-            color: #999;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royce Ludo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #1e2a5a, #0c1026); color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(0,0,0,0.35); border-bottom: 1px solid rgba(255,215,0,0.25); }
+    .coin-badge { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+    .btn-small { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 13px; cursor: pointer; }
+    .screen { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; padding-bottom: 65px; }
+    .screen.active { display: flex; }
+    .crown { font-size: 48px; margin-bottom: 4px; }
+    .logo-text { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #fde047; text-shadow: 0 4px 12px rgba(234,179,8,0.4); }
+    .edition-badge { background: rgba(255,215,0,0.15); border: 1px solid #eab308; color: #fde047; font-size: 11px; padding: 3px 12px; border-radius: 12px; letter-spacing: 1.5px; margin-bottom: 24px; }
+    .main-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 360px; margin-bottom: 16px; }
+    .mode-card { border: none; border-radius: 18px; padding: 20px 12px; color: #fff; font-weight: bold; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    .card-ai { background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 1px solid #60a5fa; }
+    .card-pvp { background: linear-gradient(135deg, #16a34a, #15803d); border: 1px solid #4ade80; }
+    .emoji { font-size: 32px; }
+    .snake-section { width: 100%; max-width: 360px; background: linear-gradient(135deg, #9333ea, #6b21a8); border: 1px solid #c084fc; border-radius: 18px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    .snake-section h3 { font-size: 17px; margin-bottom: 4px; }
+    .snake-section p { font-size: 12px; color: #e9d5ff; }
+    .player-select { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+    .p-btn { background: #eab308; color: #111; border: none; padding: 10px 18px; border-radius: 12px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .game-header { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .turn-indicator { padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); }
+    canvas { background: #fff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); max-width: 94vw; max-height: 94vw; }
+    .controls-bar { margin-top: 14px; display: flex; align-items: center; gap: 18px; background: rgba(255,255,255,0.12); padding: 8px 22px; border-radius: 40px; border: 1px solid rgba(255,215,0,0.4); }
+    .dice { width: 56px; height: 56px; background: linear-gradient(145deg, #ffffff, #dcdde1); color: #111; border-radius: 14px; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 900; box-shadow: 0 5px 0 #7f8fa6; cursor: pointer; }
+    .dice.spin { animation: wobble 0.25s infinite; }
+    @keyframes wobble { 0% { transform: rotate(0deg) scale(1.1); } 50% { transform: rotate(15deg) scale(1.1); } 100% { transform: rotate(-15deg) scale(1.1); } }
+    .status-msg { font-size: 13px; color: #fde047; font-weight: 600; max-width: 170px; }
+    .ad-banner { position: fixed; bottom: 0; left: 0; width: 100%; height: 54px; background: #0a0a0a; border-top: 1px solid #333; display: flex; justify-content: center; align-items: center; font-size: 11px; color: #777; z-index: 999; }
+  </style>
 </head>
 <body>
-
-    <div class="top-bar">
-        <div class="coin-badge">🪙 <span id="coinsDisplay">5000</span></div>
-        <div class="top-actions">
-            <button class="btn-small" onclick="triggerRewardAd()">🎬 +500 FREE</button>
-            <button class="btn-small btn-sound" id="soundToggle" onclick="toggleSound()">🔊</button>
-        </div>
+  <div class="top-bar">
+    <div class="coin-badge">🪙 <span id="coinsDisplay">5000</span></div>
+    <div>
+      <button class="btn-small" onclick="addCoins()">+500 FREE</button>
+      <button class="btn-small" id="soundToggle" onclick="toggleSound()">🔊</button>
     </div>
+  </div>
 
-    <!-- 1. HOME SCREEN -->
-    <div id="homeScreen" class="screen active">
-        <div class="crown">👑</div>
-        <div class="logo-text">ROYCE LUDO</div>
-        <div class="edition-badge">ROYAL EDITION</div>
+  <div id="homeScreen" class="screen active">
+    <div class="crown">👑</div>
+    <div class="logo-text">ROYCE LUDO</div>
+    <div class="edition-badge">ROYAL EDITION</div>
+    <div class="main-cards">
+      <button class="mode-card card-ai" onclick="selectMode('ludo', 'ai')">
+        <span class="emoji">🤖</span>
+        <span>VS COMPUTER</span>
+      </button>
+      <button class="mode-card card-pvp" onclick="selectMode('ludo', 'pvp')">
+        <span class="emoji">👥</span>
+        <span>PASS & PLAY</span>
+      </button>
+    </div>
+    <div class="snake-section" onclick="selectMode('snake', 'pvp')">
+      <div>
+        <h3>🐍 SNAKES & LADDERS</h3>
+        <p>Classic 1 to 100 Royal Board</p>
+      </div>
+      <div style="font-size: 36px;">🎲</div>
+    </div>
+    <div id="playerCountBox" class="player-select" style="display:none;">
+      <button class="p-btn" onclick="startGame(2)">2 Players</button>
+      <button class="p-btn" onclick="startGame(3)">3 Players</button>
+      <button class="p-btn" onclick="startGame(4)">4 Players</button>
+    </div>
+  </div>
 
-        <div class="main-cards">
-            <button class="mode-card card-ai" onclick="setupMode('ludo', 'ai')">
-                <span class="emoji">🤖</span>
-                <span>VS COMPUTER</span>
-            </button>
-            <button class="mode-card card-pvp" onclick="setupMode('ludo', 'pvp')">
-                <span class="emoji">👨‍👩‍👧‍👦</span>
-                <span>PASS & PLAY</span>
-            </button>
-        </div>
+  <div id="gameScreen" class="screen">
+    <div class="game-header">
+      <button class="btn-small" onclick="goHome()">⬅ Home</button>
+      <div id="turnBadge" class="turn-indicator">Red's Turn</div>
+    </div>
+    <canvas id="gameCanvas" width="360" height="360"></canvas>
+    <div class="controls-bar">
+      <div id="diceBtn" class="dice" onclick="rollDice()">🎲</div>
+      <div id="statusText" class="status-msg">Tap Dice to Roll!</div>
+    </div>
+  </div>
 
-        <div class="snake-section" onclick="setupMode('snake', 'mixed')">
-            <div>
-                <h3>🐍 SNAKES & LADDERS</h3>
-                <p>1, 2, 3, 4 Players & Computer</p>
-            </div>
-            <div style="font-size: 40px;">🪜</div>
-        </div>
+  <div class="ad-banner">Royce Ludo</div>
 
+  <script>
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq, type, duration) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundToggle').innerText = soundOn ? '🔊' : '🔇';
+    }
 
+    let coins = parseInt(localStorage.getItem('royce_coins') || '5000');
+    document.getElementById('coinsDisplay').innerText = coins;
+    function addCoins() {
+      coins += 500;
+      localStorage.setItem('royce_coins', coins);
+      document.getElementById('coinsDisplay').innerText = coins;
+      playTone(600, 'sine', 0.2);
+    }
+
+    let selectedGame = 'ludo';
+    let selectedType = 'ai';
+    let numPlayers = 2;
+
+    function selectMode(game, type) {
+      selectedGame = game;
+      selectedType = type;
+      playTone(450, 'triangle', 0.1);
+      if (type === 'ai') {
+        startGame(2);
+      } else {
+        document.getElementById('playerCountBox').style.display = 'flex';
+      }
+    }
+
+    function goHome() {
+      document.getElementById('gameScreen').classList.remove('active');
+      document.getElementById('homeScreen').classList.add('active');
+      document.getElementById('playerCountBox').style.display = 'none';
+    }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const COLORS = ['#ef4444', '#22c55e', '#eab308', '#3b82f6'];
+    const NAMES = ['Red', 'Green', 'Yellow', 'Blue'];
+    let turn = 0;
+    let diceVal = 1;
+    let rolling = false;
+    let waitingMove = false;
+
+    let tokens = [];
+    const LUDO_PATH = [
+     ,,,,,,,,,,,,,
+     ,,,,,,,,,,,,,
+     ,,,,,,,,,,,,,
+     ,,,,,,,,,,,,
+    ];
+    const START_OFFSETS =;
+    const HOME_LANES = [
+      [,,,,,],
+      [,,,,,],
+      [,,,,,],
+      [,,,,,]
+    ];
+    const YARD_POS = [
+      [,[3.5,2],[2,3.5],[3.5,3.5]],
+      [,[12.5,2],[11,3.5],[12.5,3.5]],
+      [,[12.5,11],[11,12.5],[12.5,12.5]],
+      [,[3.5,11],[2,12.5],[3.5,12.5]]
+    ];
+
+    let snakePos =;
+    const LADDERS = { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 };
+    const SNAKES = { 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 };
+
+    function startGame(players) {
+      numPlayers = players;
+      turn = 0;
+      waitingMove = false;
+      rolling = false;
+      document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('gameScreen').classList.add('active');
+      if (selectedGame === 'ludo') {
+        tokens = Array.from({ length: 4 }, () => [-1, -1, -1, -1]);
+      } else {
+        snakePos =;
+      }
+      updateTurnUI();
+      drawBoard();
+    }
+
+    function updateTurnUI() {
+      const label = (selectedType === 'ai' && turn === 1) ? 'Computer' : NAMES[turn];
+      const badge = document.getElementById('turnBadge');
+      badge.innerText = label + "'s Turn";
+      badge.style.background = COLORS[turn];
+      document.getElementById('statusText').innerText = (selectedType === 'ai' && turn === 1) ? 'Computer thinking...' : 'Tap Dice to Roll!';
+    }
+
+    function rollDice() {
+      if (rolling || waitingMove) return;
+  <script>
+    let soundOn = true, audioCtx = null;
+    function playTone(f, t, d) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = t; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch(e) {}
+    }
+    function toggleSound() { soundOn = !soundOn; document.getElementById('soundToggle').innerText = soundOn ? '🔊' : '🔇'; }
+    let coins = parseInt(localStorage.getItem('royce_coins') || '5000');
+    document.getElementById('coinsDisplay').innerText = coins;
+    function addCoins() { coins += 500; localStorage.setItem('royce_coins', coins); document.getElementById('coinsDisplay').innerText = coins; playTone(600,'sine',0.2); }
+
+    let selectedGame = 'ludo', selectedType = 'ai', numPlayers = 2, turn = 0, diceVal = 1, rolling = false, waitingMove = false;
+    const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+    const COLORS = ['#ef4444','#22c55e','#eab308','#3b82f6'], NAMES = ['Red','Green','Yellow','Blue'];
+    let tokens = [], snakePos =;
+    const LUDO_PATH = [,,,,,,,,,,,, ,,,,,,,,,,,, ,,,,,,,,,,,, ,,,,,,,,,,,];
+    const START_OFFSETS =, HOME_LANES = [[,,,,,],[,,,,,],[,,,,,],[,,,,,]];
+    const YARD_POS = [[,[3.5,2],[2,3.5],[3.5,3.5]],[,[12.5,2],[11,3.5],[12.5,3.5]],[,[12.5,11],[11,12.5],[12.5,12.5]],[,[3.5,11],[2,12.5],[3.5,12.5]]];
+    const LADDERS = {4:25,13:46,33:49,42:63,50:69,62:81,74:92}, SNAKES = {27:5,40:3,43:18,54:31,66:45,76:58,89:53,99:41};
+
+    function selectMode(g, t) { selectedGame = g; selectedType = t; playTone(450,'triangle',0.1); if (t === 'ai') startGame(2); else document.getElementById('playerCountBox').style.display = 'flex'; }
+    function goHome() { document.getElementById('gameScreen').classList.remove('active'); document.getElementById('homeScreen').classList.add('active'); document.getElementById('playerCountBox').style.display = 'none'; }
+    function startGame(p) {
+      numPlayers = p; turn = 0; waitingMove = false; rolling = false;
+      document.getElementById('homeScreen').classList.remove('active'); document.getElementById('gameScreen').classList.add('active');
+      if (selectedGame === 'ludo') tokens = Array.from({length:4},()=>[-1,-1,-1,-1]); else snakePos =;
+      updateTurnUI(); drawBoard();
+    }
+    function updateTurnUI() {
+      const l = (selectedType === 'ai' && turn === 1) ? 'Computer' : NAMES[turn], b = document.getElementById('turnBadge');
+      b.innerText = l + "'s Turn"; b.style.background = COLORS[turn];
+      document.getElementById('statusText').innerText = (selectedType === 'ai' && turn === 1) ? 'Computer thinking...' : 'Tap Dice to Roll!';
+    }
+    function rollDice() { if (rolling || waitingMove || (selectedType === 'ai' && turn === 1)) return; executeRoll(); }
+    function executeRoll() {
+      rolling = true; playTone(300,'square',0.15);
+      setTimeout(() => {
+        rolling = false; diceVal = Math.floor(Math.random()*6)+1;
+        document.getElementById('diceBtn').innerText = ['⚀','⚁','⚂','⚃','⚄','⚅'][diceVal-1];
+        playTone(520,'sine',0.15);
+        if (selectedGame === 'ludo') handleLudoRoll(); else handleSnakeRoll();
+      }, 350);
+    }
+    function handleLudoRoll() {
+      const m = tokens[turn].map((pos,i) => (pos===-1 && diceVal===6) || (pos>=0 && pos+diceVal<=56) ? i : -1).filter(i=>i!==-1);
+      if (m.length === 0) { document.getElementById('statusText').innerText = 'Rolled '+diceVal+' - No moves!'; setTimeout(nextTurn, 700); }
+      else if (m.length === 1 || (selectedType === 'ai' && turn === 1)) moveLudoToken(m);
+      else { waitingMove = true; document.getElementById('statusText').innerText = 'Rolled '+diceVal+' - Tap token!'; }
+    }
+    canvas.addEventListener('click', (e) => {
+      if (!waitingMove || selectedGame !== 'ludo') return;
+      const r = canvas.getBoundingClientRect(), x = ((e.clientX-r.left)/r.width)*15, y = ((e.clientY-r.top)/r.height)*15;
+      let c = -1;
+      tokens[turn].forEach((pos, idx) => { const [tx,ty] = getTokenCoords(turn,idx,pos); if (Math.hypot(x-tx,y-ty)<1.2 && ((pos===-1&&diceVal===6)||(pos>=0&&pos+diceVal<=56))) c = idx; });
+      if (c !== -1) moveLudoToken(c);
+    });
+    function moveLudoToken(idx) {
+      waitingMove = false; tokens[turn][idx] = tokens[turn][idx] === -1 ? 0 : tokens[turn][idx] + diceVal; playTone(700,'triangle',0.15);
+      const np = tokens[turn][idx];
+      if (np >= 0 && np < 51) {
+        const gi = (START_OFFSETS[turn]+np)%52;
+        if (!.includes(gi)) {
+          for (let p=0; p<numPlayers; p++) if (p!==turn) tokens[p].forEach((op,oi) => { if (op>=0 && op<51 && (START_OFFSETS[p]+op)%52===gi) { tokens[p][oi]=-1; playTone(200,'sawtooth',0.3); } });
+        }
+      }
+      drawBoard();
+      if (tokens[turn].every(p=>p===56)) { alert(NAMES[turn]+' Wins!'); addCoins(); goHome(); return; }
+      if (diceVal === 6) { document.getElementById('statusText').innerText = 'Bonus Roll for 6!'; if (selectedType==='ai'&&turn===1) setTimeout(executeRoll,600); } else nextTurn();
+    }
+    function getTokenCoords(p, idx, pos) {
+      if (pos === -1) return YARD_POS[p][idx];
+      if (pos < 51) { const [gx,gy] = LUDO_PATH[(START_OFFSETS[p]+pos)%52]; return [gx+0.5, gy+0.5]; }
+      const [hx,hy] = HOME_LANES[p][pos-51]; return [hx+0.5, hy+0.5];
+    }
+    function handleSnakeRoll() {
+      let n = snakePos[turn] + diceVal;
+      if (n <= 100) {
+        snakePos[turn] = LADDERS[n] || SNAKES[n] || n;
+        document.getElementById('statusText').innerText = LADDERS[n] ? 'Ladder to '+snakePos[turn] : (SNAKES[n] ? 'Snake to '+snakePos[turn] : 'Moved to '+n);
+      }
+      drawBoard();
+      if (snakePos[turn] === 100) { alert(NAMES[turn]+' Wins!'); addCoins(); goHome(); return; }
+      if (diceVal === 6) { if (selectedType==='ai'&&turn===1) setTimeout(executeRoll,600); } else nextTurn();
+    }
+    function nextTurn() { turn = (turn+1)%numPlayers; updateTurnUI(); if (selectedType==='ai'&&turn===1) setTimeout(executeRoll,700); }
+    function drawBoard() {
+      ctx.clearRect(0,0,360,360);
+      if (selectedGame === 'ludo') {
+        const c = 24;
+        [[0,0,COLORS],[9,0,COLORS],[9,9,COLORS],[0,9,COLORS]].forEach(([x,y,col])=>{ ctx.fillStyle=col; ctx.fillRect(x*c,y*c,6*c,6*c); ctx.fillStyle='#fff'; ctx.fillRect((x+1)*c,(y+1)*c,4*c,4*c); });
+        for(let i=1;i<=5;i++){ ctx.fillStyle=COLORS;ctx.fillRect(i*c,7*c,c,c); ctx.fillStyle=COLORS;ctx.fillRect(7*c,i*c,c,c); ctx.fillStyle=COLORS;ctx.fillRect((14-i)*c,7*c,c,c); ctx.fillStyle=COLORS;ctx.fillRect(7*c,(14-i)*c,c,c); }
+        ctx.fillStyle=COLORS;ctx.fillRect(c,6*c,c,c); ctx.fillStyle=COLORS;ctx.fillRect(8*c,c,c,c); ctx.fillStyle=COLORS;ctx.fillRect(13*c,8*c,c,c); ctx.fillStyle=COLORS;ctx.fillRect(6*c,13*c,c,c);
+        ctx.fillStyle='#eab308'; ctx.fillRect(6*c,6*c,3*c,3*c);
+        ctx.strokeStyle='#cbd5e1'; for(let i=0;i<=15;i++){ ctx.beginPath();ctx.moveTo(i*c,0);ctx.lineTo(i*c,360);ctx.stroke(); ctx.beginPath();ctx.moveTo(0,i*c);ctx.lineTo(360,i*c);ctx.stroke(); }
+        for(let p=0;p<numPlayers;p++) tokens[p].forEach((pos,idx)=>{ const [tx,ty]=getTokenCoords(p,idx,pos); ctx.beginPath(); ctx.arc(tx*c,ty*c,c*0.38,0,Math.PI*2); ctx.fillStyle=COLORS[p]; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#111'; ctx.stroke(); });
+      } else {
+        const c = 36;
+        for(let r=0;r<10;r++) for(let col=0;col<10;col++){
+          const rb=9-r, cl=rb%2===0?col:9-col, num=rb*10+cl+1;
+          ctx.fillStyle=LADDERS[num]?'#bbf7d0':(SNAKES[num]?'#fecaca':((r+col)%2===0?'#fef3c7':'#fde68a'));
+          ctx.fillRect(col*c,r*c,c,c); ctx.strokeStyle='#d97706'; ctx.strokeRect(col*c,r*c,c,c);
+          ctx.fillStyle='#111'; ctx.font='bold 10px sans-serif'; ctx.fillText(num,col*c+4,r*c+13);
+          if(LADDERS[num]) ctx.fillText('L:'+LADDERS[num],col*c+3,r*c+28);
+          if(SNAKES[num]) ctx.fillText('S:'+SNAKES[num],col*c+3,r*c+28);
+        }
+        for(let p=0;p<numPlayers;p++){ const v=snakePos[p]-1, rb=Math.floor(v/10), rem=v%10, cl=rb%2===0?rem:9-rem, r=9-rb; ctx.beginPath(); ctx.arc(cl*c+18+(p*3-4),r*c+20,8,0,Math.PI*2); ctx.fillStyle=COLORS[p]; ctx.fill(); ctx.stroke(); }
+      }
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          const { AdMob, BannerAdSize, BannerAdPosition } = window.Capacitor.Plugins;
+          await AdMob.initialize({ requestTrackingAuthorization: true, initializeForTesting: false });
+          await AdMob.showBanner({ adId: 'ca-app-pub-1448911747997244/4650955089', adSize: BannerAdSize.ADAPTIVE_BANNER, position: BannerAdPosition.BOTTOM_CENTER, margin: 0, isTesting: false });
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
