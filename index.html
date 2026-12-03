@@ -188,4 +188,61 @@
     if (navigator.vibrate) navigator.vibrate(18);
     try {
       const osc = audioCtx.createOscillator();
+     }
+}
+}
+}
+}
+waitingMove = false;
+drawBoard();
+if (bonusTurn) {
+document.getElementById('hintText').innerText = 'बोनस चांस! फिर पासा दबाएं';
+if (mode === 'computer' && turn > 0) setTimeout(executeRoll, 700);
+} else {
+nextTurn();
+}
+}
+function nextTurn() {
+waitingMove = false;
+turn = (turn + 1) % pCount;
+updateHeader();
+if (mode === 'computer' && turn > 0) setTimeout(executeRoll, 750);
+}
+let p1 = 1, p2 = 1;
+const snk = {99:21, 87:36, 64:18, 48:9}, lad = {3:24, 14:47, 32:68, 61:91};
+function startSnl() { p1 = 1; p2 = 1; drawSnl(); nav('snlScreen'); }
+function drawSnl() {
+const b = document.getElementById('snlBoard'); b.innerHTML = '';
+for (let r = 9; r >= 0; r--) {
+for (let c = 0; c < 10; c++) {
+const n = r % 2 === 0 ? (r * 10 + c + 1) : (r * 10 + (10 - c));
+const d = document.createElement('div');
+d.className = 'snl-cell';
+d.style.background = n % 2 === 0 ? '#fff9e6' : '#eef2ff';
+const icon = snk[n] ? '🐍' : (lad[n] ? '🪜' : '');
+const tok = (p1 === n ? '🔴' : '') + (p2 === n ? '🔵' : '');
+d.innerHTML = <span>${n}${icon}</span><span>${tok}</span>;
+b.appendChild(d);
+}
+}
+}
+function rollSnl() {
+tap(450);
+const v = Math.floor(Math.random() * 6) + 1;
+document.getElementById('snlDice').innerText = v;
+if (p1 + v <= 100) p1 += v;
+if (snk[p1]) p1 = snk[p1];
+if (lad[p1]) p1 = lad[p1];
+drawSnl();
+if (p1 === 100) { alert('🏆 आप साँप-सीढ़ी जीत गए!'); nav('homeScreen'); return; }
+setTimeout(() => {
+const cv = Math.floor(Math.random() * 6) + 1;
+if (p2 + cv <= 100) p2 += cv;
+if (snk[p2]) p2 = snk[p2];
+if (lad[p2]) p2 = lad[p2];
+drawSnl();
+document.getElementById('snlInfo').innerText = आप: ${p1} | कंप्यूटर: ${p2};
+if (p2 === 100) { alert('🤖 कंप्यूटर जीत गया!'); nav('homeScreen'); }
+}, 550);
+ }
 
