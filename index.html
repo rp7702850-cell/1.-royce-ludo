@@ -1,1 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ℝ𝔸𝕌ℕ𝔸𝕂 𝕃𝕌𝔻𝕆</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(circle at top, #1b1464, #0652DD, #0a0a23);
+    color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .header {
+    padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); border-bottom: 1.5px solid rgba(255, 215, 0, 0.4);
+  }
+  .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.5); }
+  .pill { background: rgba(255,255,255,0.12); border: 1px solid gold; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #ffd700; }
+
+  .soft-btn {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+    cursor: pointer; border: none; outline: none;
+  }
+  .soft-btn:active { transform: scale(0.92); filter: brightness(1.12); }
+
+  .screen { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px; width: 100%; max-width: 480px; margin: 0 auto; }
+  .active { display: flex; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .cover-card {
+    width: 100%; padding: 22px 16px; border-radius: 24px; text-align: center; margin-bottom: 18px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.22), rgba(255,107,107,0.18));
+    border: 2px solid rgba(255, 215, 0, 0.65); box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  .cover-card h1 { font-size: 28px; color: #ffd700; margin-top: 6px; text-shadow: 0 3px 12px rgba(0,0,0,0.7); }
+  .cover-card p { font-size: 12px; color: #e0e0e0; margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+  .card-btn {
+    padding: 20px 10px; border-radius: 20px; text-align: center; color: white;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.35);
+  }
+  .c-red { background: linear-gradient(145deg, #ff416c, #ff4b2b); }
+  .c-blue { background: linear-gradient(145deg, #00c6ff, #0072ff); }
+  .c-green { background: linear-gradient(145deg, #00b09b, #96c93d); }
+  .c-gold { background: linear-gradient(145deg, #f7971e, #ffd200); color: #1a1a1a; }
+  .card-icon { font-size: 36px; margin-bottom: 6px; }
+  .card-title { font-size: 16px; font-weight: 800; }
+  .card-desc { font-size: 11px; opacity: 0.9; margin-top: 3px; }
+
+  .glass-box {
+    width: 100%; background: rgba(15, 23, 42, 0.85); border: 2px solid gold; border-radius: 24px;
+    padding: 22px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+  }
+  .opt-row { display: flex; gap: 10px; margin: 16px 0; }
+  .opt-btn {
+    flex: 1; padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.1); color: #fff; font-weight: bold; font-size: 15px;
+  }
+  .opt-btn.selected { background: linear-gradient(to right, #ffd700, #ffa502); color: #111; box-shadow: 0 4px 12px rgba(255,215,0,0.5); }
+  .play-now {
+    width: 100%; padding: 15px; border-radius: 16px; font-size: 18px; font-weight: 900;
+    background: linear-gradient(to right, #00e676, #00b0ff); color: #051937; box-shadow: 0 6px 20px rgba(0,230,118,0.4);
+  }
+
+  .board {
+    width: 92vw; max-width: 375px; aspect-ratio: 1/1; background: #fff; border: 4px solid #ffd700;
+    border-radius: 12px; display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6); overflow: hidden;
+  }
+  .cell { border: 0.5px solid #d1d8e0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .z-red { background: #ff4757; } .z-green { background: #2ed573; }
+  .z-yellow { background: #ffa502; } .z-blue { background: #1e90ff; }
+  .star::after { content: "★"; color: #747d8c; font-size: 13px; position: absolute; }
+
+  .token {
+    width: 78%; height: 78%; border-radius: 50%; border: 2px solid #fff; z-index: 10;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.5); transition: transform 0.15s;
+  }
+  .token.movable { animation: pulse 0.7s infinite alternate; border: 2.5px solid #000; cursor: pointer; }
+  @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.22); } }
+  .tk-0 { background: radial-gradient(circle at 30% 30%, #ff6b81, #c0392b); }
+  .tk-1 { background: radial-gradient(circle at 30% 30%, #7bed9f, #218c74); }
+  .tk-2 { background: radial-gradient(circle at 30% 30%, #ffeaa7, #e1b12c); }
+  .tk-3 { background: radial-gradient(circle at 30% 30%, #70a1ff, #192a56); }
+
+  .dock {
+    width: 92vw; max-width: 375px; margin-top: 12px; padding: 10px 16px; border-radius: 18px;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .dice {
+    width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(145deg, #ffffff, #e6e6e6);
+    color: #111; font-size: 34px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5); border: 3px solid gold;
+  }
+  .rolling { animation: spinDice 0.35s ease; }
+  @keyframes spinDice { 0%{transform:rotate(0) scale(1)} 50%{transform:rotate(180deg) scale(1.15)} 100%{transform:rotate(360deg) scale(1)} }
+
+  .snl-grid { width: 92vw; max-width: 370px; aspect-ratio: 1/1; display: grid; grid-template-columns: repeat(10, 1fr); border: 3px solid gold; border-radius: 10px; overflow: hidden; background: #fff; }
+  .snl-cell { border: 0.5px solid #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #222; font-weight: 800; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">ℝ𝔸𝕌ℕ𝔸𝕂 𝕃𝕌𝔻𝕆</div>
+    <div class="pill">🪙 <span id="coinText">2500</span></div>
+  </div>
+
+  <!-- HOME COVER SCREEN -->
+  <div id="homeScreen" class="screen active">
+    <div class="cover-card">
+      <div style="font-size: 46px;">👑🎲🐍</div>
+      <h1>ℝ𝔸𝕌ℕ𝔸𝕂 𝕃𝕌𝔻𝕆</h1>
+      <p>रॉयल लुडो • पास एंड प्ले • कंप्यूटर • साँप-सीढ़ी</p>
+    </div>
+
+    <div class="grid-2">
+      <button class="card-btn c-red soft-btn" onclick="tap(); openSetup('computer')">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">Vs Computer</div>
+        <div class="card-desc">स्मार्ट AI के साथ खेलें</div>
+      </button>
+      <button class="card-btn c-blue soft-btn" onclick="tap(); openSetup('passplay')">
+        <div class="card-icon">👨‍👩‍👧‍👦</div>
+        <div class="card-title">Pass & Play</div>
+        <div class="card-desc">2, 3 या 4 दोस्त एक साथ</div>
+      </button>
+      <button class="card-btn c-green soft-btn" onclick="tap(); startSnl()">
+        <div class="card-icon">🐍🪜</div>
+        <div class="card-title">साँप-सीढ़ी</div>
+        <div class="card-desc">असली स्नेक एंड लैडर</div>
+      </button>
+      <button class="card-btn c-gold soft-btn" onclick="tap(); claimBonus()">
+        <div class="card-icon">🎁</div>
+        <div class="card-title">फ्री कॉइन्स</div>
+        <div class="card-desc">+500 रॉयल बोनस</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen" class="screen">
+    <div class="glass-box">
+      <h2 id="setupHeading" style="color:gold;">खिलाड़ी चुनें</h2>
+      <div class="opt-row">
+        <button class="opt-btn selected soft-btn" onclick="tap(); setPCount(2, this)">2 प्लेयर</button>
+        <button class="opt-btn soft-btn" onclick="tap(); setPCount(3, this)">3 प्लेयर</button>
+        <button class="opt-btn soft-btn" onclick="tap(); setPCount(4, this)">4 प्लेयर</button>
+      </div>
+      <button class="play-now soft-btn" onclick="tap(); initLudo()">गेम शुरू करें ▶</button>
+      <button class="opt-btn soft-btn" style="width:100%; margin-top:12px;" onclick="tap(); nav('homeScreen')">⬅ वापस जाएं</button>
+    </div>
+  </div>
+
+  <!-- LUDO GAME SCREEN -->
+  <div id="ludoScreen" class="screen">
+    <div style="width:92vw; max-width:375px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <button class="pill soft-btn" onclick="tap(); nav('homeScreen')">🏠 होम</button>
+      <div id="turnBadge" style="font-weight:900; font-size:16px; color:#ff4757;">बारी: लाल (Red)</div>
+    </div>
+    <div id="board" class="board"></div>
+    <div class="dock">
+      <div>
+        <div id="hintText" style="font-size:13px; font-weight:bold;">पासा दबाएं!</div>
+        <div id="subHint" style="font-size:11px; color:gold; margin-top:2px;">ℝ𝔸𝕌ℕ𝔸𝕂 𝕃𝕌𝔻𝕆</div>
+      </div>
+      <button id="diceBtn" class="dice soft-btn" onclick="rollDice()">🎲</button>
+    </div>
+  </div>
+
+  <!-- SNAKES & LADDERS SCREEN -->
+  <div id="snlScreen" class="screen">
+    <div style="width:92vw; max-width:370px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <button class="pill soft-btn" onclick="tap(); nav('homeScreen')">🏠 होम</button>
+      <div style="font-weight:bold; color:#2ed573;">साँप-सीढ़ी (आप 🔴 vs 🤖 🔵)</div>
+    </div>
+    <div id="snlBoard" class="snl-grid"></div>
+    <div class="dock">
+      <div id="snlInfo" style="font-size:13px; font-weight:bold;">पासा दबाएं!</div>
+      <button id="snlDice" class="dice soft-btn" onclick="rollSnl()">🎲</button>
+    </div>
+  </div>
+
+<script>
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function tap(freq = 520) {
+    if (navigator.vibrate) navigator.vibrate(18);
+    try {
+      const osc = audioCtx.createOscillator();
 
