@@ -12,20 +12,19 @@
   }
   .header {
     padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
-    background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); border-bottom: 1.5px solid rgba(255, 215, 0, 0.4);
+    background: rgba(0, 0, 0, 0.45); border-bottom: 1.5px solid rgba(255, 215, 0, 0.4);
   }
   .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.5); }
-  .pill { background: rgba(255,255,255,0.12); border: 1px solid gold; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #ffd700; }
+  .pill { background: rgba(255,255,255,0.12); border: 1px solid gold; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #ffd700; }
 
   .soft-btn {
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
-    cursor: pointer; border: none; outline: none;
+    transition: transform 0.12s ease, filter 0.12s ease;
+    cursor: pointer; border: none; outline: none; touch-action: manipulation;
   }
-  .soft-btn:active { transform: scale(0.92); filter: brightness(1.12); }
+  .soft-btn:active { transform: scale(0.92); filter: brightness(1.15); }
 
   .screen { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 14px; width: 100%; max-width: 480px; margin: 0 auto; }
-  .active { display: flex; animation: fadeIn 0.25s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .active { display: flex; }
 
   .cover-card {
     width: 100%; padding: 22px 16px; border-radius: 24px; text-align: center; margin-bottom: 18px;
@@ -116,22 +115,22 @@
     </div>
 
     <div class="grid-2">
-      <button class="card-btn c-red soft-btn" onclick="tap(); openSetup('computer')">
+      <button type="button" class="card-btn c-red soft-btn" onclick="openSetup('computer')">
         <div class="card-icon">🤖</div>
         <div class="card-title">Vs Computer</div>
         <div class="card-desc">स्मार्ट AI के साथ खेलें</div>
       </button>
-      <button class="card-btn c-blue soft-btn" onclick="tap(); openSetup('passplay')">
+      <button type="button" class="card-btn c-blue soft-btn" onclick="openSetup('passplay')">
         <div class="card-icon">👨‍👩‍👧‍👦</div>
         <div class="card-title">Pass & Play</div>
         <div class="card-desc">2, 3 या 4 दोस्त एक साथ</div>
       </button>
-      <button class="card-btn c-green soft-btn" onclick="tap(); startSnl()">
+      <button type="button" class="card-btn c-green soft-btn" onclick="startSnl()">
         <div class="card-icon">🐍🪜</div>
         <div class="card-title">साँप-सीढ़ी</div>
         <div class="card-desc">असली स्नेक एंड लैडर</div>
       </button>
-      <button class="card-btn c-gold soft-btn" onclick="tap(); claimBonus()">
+      <button type="button" class="card-btn c-gold soft-btn" onclick="claimBonus()">
         <div class="card-icon">🎁</div>
         <div class="card-title">फ्री कॉइन्स</div>
         <div class="card-desc">+500 रॉयल बोनस</div>
@@ -144,19 +143,19 @@
     <div class="glass-box">
       <h2 id="setupHeading" style="color:gold;">खिलाड़ी चुनें</h2>
       <div class="opt-row">
-        <button class="opt-btn selected soft-btn" onclick="tap(); setPCount(2, this)">2 प्लेयर</button>
-        <button class="opt-btn soft-btn" onclick="tap(); setPCount(3, this)">3 प्लेयर</button>
-        <button class="opt-btn soft-btn" onclick="tap(); setPCount(4, this)">4 प्लेयर</button>
+        <button type="button" class="opt-btn selected soft-btn" onclick="setPCount(2, this)">2 प्लेयर</button>
+        <button type="button" class="opt-btn soft-btn" onclick="setPCount(3, this)">3 प्लेयर</button>
+        <button type="button" class="opt-btn soft-btn" onclick="setPCount(4, this)">4 प्लेयर</button>
       </div>
-      <button class="play-now soft-btn" onclick="tap(); initLudo()">गेम शुरू करें ▶</button>
-      <button class="opt-btn soft-btn" style="width:100%; margin-top:12px;" onclick="tap(); nav('homeScreen')">⬅ वापस जाएं</button>
+      <button type="button" class="play-now soft-btn" onclick="initLudo()">गेम शुरू करें ▶</button>
+      <button type="button" class="opt-btn soft-btn" style="width:100%; margin-top:12px;" onclick="nav('homeScreen')">⬅ वापस जाएं</button>
     </div>
   </div>
 
   <!-- LUDO GAME SCREEN -->
   <div id="ludoScreen" class="screen">
     <div style="width:92vw; max-width:375px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <button class="pill soft-btn" onclick="tap(); nav('homeScreen')">🏠 होम</button>
+      <button type="button" class="pill soft-btn" onclick="nav('homeScreen')">🏠 होम</button>
       <div id="turnBadge" style="font-weight:900; font-size:16px; color:#ff4757;">बारी: लाल (Red)</div>
     </div>
     <div id="board" class="board"></div>
@@ -165,39 +164,42 @@
         <div id="hintText" style="font-size:13px; font-weight:bold;">पासा दबाएं!</div>
         <div id="subHint" style="font-size:11px; color:gold; margin-top:2px;">ℝ𝔸𝕌ℕ𝔸𝕂 𝕃𝕌𝔻𝕆</div>
       </div>
-      <button id="diceBtn" class="dice soft-btn" onclick="rollDice()">🎲</button>
+      <button type="button" id="diceBtn" class="dice soft-btn" onclick="rollDice()">🎲</button>
     </div>
   </div>
 
   <!-- SNAKES & LADDERS SCREEN -->
   <div id="snlScreen" class="screen">
     <div style="width:92vw; max-width:370px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <button class="pill soft-btn" onclick="tap(); nav('homeScreen')">🏠 होम</button>
+      <button type="button" class="pill soft-btn" onclick="nav('homeScreen')">🏠 होम</button>
       <div style="font-weight:bold; color:#2ed573;">साँप-सीढ़ी (आप 🔴 vs 🤖 🔵)</div>
     </div>
     <div id="snlBoard" class="snl-grid"></div>
     <div class="dock">
       <div id="snlInfo" style="font-size:13px; font-weight:bold;">पासा दबाएं!</div>
-      <button id="snlDice" class="dice soft-btn" onclick="rollSnl()">🎲</button>
+      <button type="button" id="snlDice" class="dice soft-btn" onclick="rollSnl()">🎲</button>
     </div>
   </div>
 
 <script>
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function tap(freq = 520) {
-    if (navigator.vibrate) navigator.vibrate(18);
+  var audioCtx = null;
+  function tap(freq) {
+    if (!freq) freq = 520;
     try {
-      const osc = audioCtx.createOscillator();
-     }
+      if (navigator.vibrate) navigator.vibrate(15);
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx) {}
 }
 }
 }
 }
-waitingMove = false;
-drawBoard();
+drawBoard(new Array());
 if (bonusTurn) {
 document.getElementById('hintText').innerText = 'बोनस चांस! फिर पासा दबाएं';
-if (mode === 'computer' && turn > 0) setTimeout(executeRoll, 700);
+if (mode === 'computer' && turn > 0) setTimeout(executeRoll, 750);
 } else {
 nextTurn();
 }
@@ -208,41 +210,40 @@ turn = (turn + 1) % pCount;
 updateHeader();
 if (mode === 'computer' && turn > 0) setTimeout(executeRoll, 750);
 }
-let p1 = 1, p2 = 1;
-const snk = {99:21, 87:36, 64:18, 48:9}, lad = {3:24, 14:47, 32:68, 61:91};
+var p1 = 1, p2 = 1;
+var snk = {99:21, 87:36, 64:18, 48:9}, lad = {3:24, 14:47, 32:68, 61:91};
 function startSnl() { p1 = 1; p2 = 1; drawSnl(); nav('snlScreen'); }
 function drawSnl() {
-const b = document.getElementById('snlBoard'); b.innerHTML = '';
-for (let r = 9; r >= 0; r--) {
-for (let c = 0; c < 10; c++) {
-const n = r % 2 === 0 ? (r * 10 + c + 1) : (r * 10 + (10 - c));
-const d = document.createElement('div');
+var b = document.getElementById('snlBoard'); b.innerHTML = '';
+for (var r = 9; r >= 0; r--) {
+for (var c = 0; c < 10; c++) {
+var n = (r % 2 === 0) ? (r * 10 + c + 1) : (r * 10 + (10 - c));
+var d = document.createElement('div');
 d.className = 'snl-cell';
-d.style.background = n % 2 === 0 ? '#fff9e6' : '#eef2ff';
-const icon = snk[n] ? '🐍' : (lad[n] ? '🪜' : '');
-const tok = (p1 === n ? '🔴' : '') + (p2 === n ? '🔵' : '');
-d.innerHTML = <span>${n}${icon}</span><span>${tok}</span>;
+d.style.background = (n % 2 === 0) ? '#fff9e6' : '#eef2ff';
+var icon = snk[n] ? '🐍' : (lad[n] ? '🪜' : '');
+var tok = (p1 === n ? '🔴' : '') + (p2 === n ? '🔵' : '');
+d.innerHTML = '' + n + icon + '' + tok + '';
 b.appendChild(d);
 }
 }
 }
 function rollSnl() {
 tap(450);
-const v = Math.floor(Math.random() * 6) + 1;
+var v = Math.floor(Math.random() * 6) + 1;
 document.getElementById('snlDice').innerText = v;
 if (p1 + v <= 100) p1 += v;
 if (snk[p1]) p1 = snk[p1];
 if (lad[p1]) p1 = lad[p1];
 drawSnl();
 if (p1 === 100) { alert('🏆 आप साँप-सीढ़ी जीत गए!'); nav('homeScreen'); return; }
-setTimeout(() => {
-const cv = Math.floor(Math.random() * 6) + 1;
+setTimeout(function() {
+var cv = Math.floor(Math.random() * 6) + 1;
 if (p2 + cv <= 100) p2 += cv;
 if (snk[p2]) p2 = snk[p2];
 if (lad[p2]) p2 = lad[p2];
 drawSnl();
-document.getElementById('snlInfo').innerText = आप: ${p1} | कंप्यूटर: ${p2};
+document.getElementById('snlInfo').innerText = 'आप: ' + p1 + ' | कंप्यूटर: ' + p2;
 if (p2 === 100) { alert('🤖 कंप्यूटर जीत गया!'); nav('homeScreen'); }
 }, 550);
  }
-
